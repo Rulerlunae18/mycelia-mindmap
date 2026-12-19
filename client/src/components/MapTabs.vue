@@ -5,9 +5,10 @@ import { nextTick, ref } from 'vue';
 
 defineProps({
   tabs: { type: Array, required: true },
+  creating: Boolean,
   activeId: { type: String, default: null },
 });
-const emit = defineEmits(['close', 'rename']);
+const emit = defineEmits(['close', 'rename', 'create']);
 
 // Перейменування лише активної вкладки: подвійний клік по назві
 const editing = ref(null); // { id, text }
@@ -56,7 +57,11 @@ function commit() {
       >{{ t.title }}</RouterLink>
       <button class="close" :aria-label="`Закрити вкладку ${t.title}`" @click="emit('close', t.id)">✕</button>
     </div>
-    <RouterLink to="/maps" class="add" aria-label="Усі карти і створення нової" title="Усі карти">＋</RouterLink>
+    <button
+      type="button" class="add" :disabled="creating"
+      aria-label="Створити нову карту у вкладці" title="Нова карта"
+      @click="emit('create')"
+    >{{ creating ? '…' : '＋' }}</button>
   </nav>
 </template>
 
@@ -71,7 +76,7 @@ function commit() {
 .tab:hover { border-color: rgb(var(--glow-rgb) / 0.45); }
 /* «бруньки» на нитці: у активної вкладки світиться */
 .bud { flex: none; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgb(var(--glow-rgb) / 0.55); background: var(--bg); transition: background 0.25s, box-shadow 0.25s; }
-.tab.active { background: rgba(26, 42, 34, 0.9); border-color: rgb(var(--glow-rgb) / 0.6); box-shadow: 0 0 18px rgb(var(--glow-rgb) / 0.12); }
+.tab.active { background: var(--surface-2); border-color: rgb(var(--glow-rgb) / 0.6); box-shadow: 0 0 18px rgb(var(--glow-rgb) / 0.12); }
 .tab.active .bud { background: var(--glow); border-color: var(--glow); box-shadow: 0 0 10px var(--glow); }
 .tab.active::after {
   content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 1px;
@@ -84,12 +89,14 @@ function commit() {
 .title:hover { text-decoration: none; color: var(--ink); }
 .active .title { color: var(--ink); }
 .close { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 8px 11px 8px 5px; font-size: 0.72rem; border-radius: 10px; transition: color 0.2s; }
-.close:hover { color: #ff9f90; }
+.close:hover { color: var(--danger); }
 .tab-input {
   font: inherit; font-family: var(--serif); font-size: 1.1rem; font-weight: 600; width: 170px; margin: 4px 6px 4px 8px; padding: 2px 8px;
   color: var(--ink); background: rgb(var(--deep-rgb) / 0.7); border: 1px solid var(--glow); border-radius: 8px; outline: none;
 }
+.add:disabled { cursor: progress; }
 .add {
+  background: transparent; cursor: pointer; flex: none;
   display: inline-flex; align-items: center; padding: 0 15px; font-size: 1.1rem; color: var(--muted);
   border: 1px dashed rgb(var(--glow-rgb) / 0.35); border-radius: 12px; transition: color 0.2s, border-color 0.2s, background 0.2s;
 }
