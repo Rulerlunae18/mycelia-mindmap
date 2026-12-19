@@ -20,7 +20,6 @@ services:
       # Render сам згенерує довгий випадковий секрет при першому розгортанні
       - key: JWT_SECRET
         generateValue: true
-      # Решту вносиш вручну в Render → Environment (дивись README, розділ «Деплой»)
       - key: DATABASE_URL
         sync: false
       - key: DIRECT_URL
